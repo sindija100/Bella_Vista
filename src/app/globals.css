@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  /* Warme, getönte Grundfläche statt reinem Weiß */
+  --background: #f7f3ec;
+  --surface: #fffdf9;
+  --foreground: #2a241d;
+  --muted: #7d7364;
+  --border: #e7ddcd;
+  /* Kräftiger Terrakotta-Akzent, sparsam eingesetzt */
+  --accent: #b4562f;
+  --accent-strong: #9a4523;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
