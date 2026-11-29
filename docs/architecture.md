@@ -30,7 +30,7 @@ Diese Datei hält die technischen Entscheidungen zum Projekt-Setup fest. Fachlic
 ```
 .
 ├── prisma/
-│   └── schema.prisma        # Datasource (SQLite) + Modelle (seit F-001)
+│   ├── schema.prisma        # Datasource (SQLite) + Modelle (seit F-001)
 │   └── seed.ts              # Beispieldaten für die lokale Entwicklung
 ├── prisma7.config.ts        # Prisma-7-Konfiguration, liest DATABASE_URL via dotenv
 ├── public/                  # statische Assets
@@ -43,9 +43,10 @@ Diese Datei hält die technischen Entscheidungen zum Projekt-Setup fest. Fachlic
 │       ├── prisma.ts        # Prisma-Singleton mit SQLite-Adapter
 │       ├── daten.ts         # Abfragen + Reservierung anlegen (BR1-Prüfung)
 │       ├── reservierung.ts  # reine Regeln (BR1, BR4) – testbar ohne DB
+│       ├── reservierung.test.ts  # Vitest-Tests für BR1 und BR4
 │       ├── datum.ts         # Datums-/Zeit-Helfer (Europe/Berlin)
 │       └── kontext.ts       # Mitarbeiter-/Standort-Kontext über Cookie
-├── docs/                    # backlog.md, architecture.md, später decisions.md
+├── docs/                    # backlog.md, architecture.md, decisions.md
 ├── AGENTS.md                # Briefing + automatisch ergänzter Next.js-Agent-Block
 ├── SPEC_v1.md               # fachliche Grundlage (unverändert)
 └── .env                     # DATABASE_URL="file:./dev.db" (nicht committen)
@@ -54,7 +55,7 @@ Diese Datei hält die technischen Entscheidungen zum Projekt-Setup fest. Fachlic
 ## Datenfluss
 
 ```
-Browser ──▶ Next.js (Server Components / Server Actions) ──▶ src/lib/prisma.ts ──▶ Prisma-Client + better-sqlite3-Adapter ──▶ prisma/dev.db
+Browser ──▶ Next.js (Server Components / Server Actions) ──▶ src/lib/prisma.ts ──▶ Prisma-Client + better-sqlite3-Adapter ──▶ dev.db (Repo-Root)
 ```
 
 Der Prisma-Client wird einmalig in `src/lib/prisma.ts` erzeugt (mit `globalThis`-Cache im Dev-Modus, um mehrfache Verbindungen bei Hot Reload zu vermeiden) und überall aus diesem Modul importiert.
@@ -78,5 +79,5 @@ Der Prisma-Client wird einmalig in `src/lib/prisma.ts` erzeugt (mit `globalThis`
 - **Datenmodell (F-001)**: `prisma/schema.prisma` enthält `Restaurant`, `Standort`, `Tisch`, `Gast`, `Reservierung`, `Mitarbeiter` und `MitarbeiterStandort`. `Bestellung`, `Gericht` und `Bestellposition` folgen mit F-003/F-006.
 - **Design (F-001)**: Warm-editoriale Richtung in `docs/decisions.md`; Grundfläche `#f7f3ec`, Akzent Terrakotta, Fraunces + DM Sans.
 - **`importFileExtension = "ts"`**: Der generierte Prisma-Client nutzt damit Import-Endungen, sodass der Seed mit reinem `node prisma/seed.ts` läuft.
-- **`.env` nicht im Repo**: `DATABASE_URL` bleibt lokal; `.env`, `.next`, `node_modules` und `prisma/*.db` sind in `.gitignore` ausgeschlossen.
+- **`.env` nicht im Repo**: `DATABASE_URL` bleibt lokal; `.env`, `.next`, `node_modules` und die SQLite-Datei `dev.db` (Repo-Root) sind in `.gitignore` ausgeschlossen.
 - **Next.js-Agent-Block**: `next dev` ergänzt automatisch einen `<!-- BEGIN:nextjs-agent-rules -->`-Block in `AGENTS.md`. Das ist erwartetes Verhalten und wird mitcommittet.
