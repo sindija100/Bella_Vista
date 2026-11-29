@@ -1,13 +1,94 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// Bella Vista · Datenmodell
+// Fachliche Grundlage: SPEC_v1.md
+// Enthält bewusst nur die Entitäten, die F-001 (Tisch- und Reservierungsübersicht)
+// wirklich braucht. Bestellung/Gericht/Bestellposition folgen mit F-003/F-006.
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
 }
 
 datasource db {
   provider = "sqlite"
+}
+
+model Restaurant {
+  id        Int        @id @default(autoincrement())
+  name      String
+  standorte Standort[]
+}
+
+model Standort {
+  id                Int                   @id @default(autoincrement())
+  restaurant        Restaurant            @relation(fields: [restaurantId], references: [id])
+  restaurantId      Int
+  name              String
+  adresse           String
+  restaurantschluss String // "HH:MM" – Küche nimmt bis 30 Min. davor an (BR5)
+  tische            Tisch[]
+  reservierungen    Reservierung[]
+  mitarbeiter       MitarbeiterStandort[]
+
+  @@unique([restaurantId, name])
+}
+
+model Tisch {
+  id             Int            @id @default(autoincrement())
+  standort       Standort       @relation(fields: [standortId], references: [id])
+  standortId     Int
+  tischNummer    String
+  platzanzahl    Int
+  bereich        String // innen | außen
+  status         String         @default("aktiv") // aktiv | inaktiv
+  reservierungen Reservierung[]
+
+  @@unique([standortId, tischNummer])
+}
+
+model Gast {
+  id             Int            @id @default(autoincrement())
+  typ            String         @default("privat") // privat | firma
+  name           String
+  firmenname     String?
+  telefon        String?        @unique // Schlüssel zur Zuordnung (W2); ohne Nummer bleibt der Besuch anonym
+  email          String?
+  besuchsanzahl  Int            @default(0)
+  bellaCardAktiv Boolean        @default(false)
+  notizen        String?
+  reservierungen Reservierung[]
+}
+
+model Reservierung {
+  id             Int      @id @default(autoincrement())
+  gast           Gast?    @relation(fields: [gastId], references: [id])
+  gastId         Int?
+  standort       Standort @relation(fields: [standortId], references: [id])
+  standortId     Int
+  tisch          Tisch    @relation(fields: [tischId], references: [id])
+  tischId        Int
+  zeitpunkt      DateTime
+  personenanzahl Int
+  status         String   @default("bestätigt") // bestätigt | gesetzt | storniert | no-show
+  notizen        String?
+  erstelltAm     DateTime @default(now())
+
+  @@index([tischId, zeitpunkt])
+  @@index([standortId, zeitpunkt])
+}
+
+model Mitarbeiter {
+  id        Int                   @id @default(autoincrement())
+  name      String
+  rolle     String // Chef | Standortmanager | Service | Küche
+  standorte MitarbeiterStandort[]
+}
+
+model MitarbeiterStandort {
+  mitarbeiter   Mitarbeiter @relation(fields: [mitarbeiterId], references: [id])
+  mitarbeiterId Int
+  standort      Standort    @relation(fields: [standortId], references: [id])
+  standortId    Int
+
+  @@id([mitarbeiterId, standortId])
 }

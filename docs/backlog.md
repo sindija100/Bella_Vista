@@ -6,7 +6,7 @@ Umfang: **9 Features**, davon **5 in Phase 1**. Damit liegt der Backlog innerhal
 
 | ID | Name | Phase | Status | BR / Entitäten |
 |---|---|---|---|---|
-| F-001 | Tisch- und Reservierungsübersicht öffnen und Reservierung anlegen | 1 | offen | BR1, BR4 · Reservierung, Tisch, Gast, Standort, Mitarbeiter |
+| F-001 | Tisch- und Reservierungsübersicht öffnen und Reservierung anlegen | 1 | fertig | BR1, BR4 · Reservierung, Tisch, Gast, Standort, Mitarbeiter |
 | F-002 | Reservierung stornieren oder als No-show schließen und Tisch freigeben | 1 | offen | BR1, BR4 · Reservierung, Tisch |
 | F-003 | Restaurantbestellung aufnehmen und an die Küche weitergeben | 1 | offen | BR5 · Bestellung, Bestellposition, Gericht, Reservierung |
 | F-004 | Gast per Telefonnummer zuordnen und Besuche zählen | 1 | offen | BR2, W2 · Gast, Bestellung, Reservierung |

@@ -1,9 +1,12 @@
+import Link from "next/link";
 import {
+  ArrowRight,
   CalendarClock,
   ChefHat,
   MapPin,
   Users,
 } from "lucide-react";
+import { Badge, Card } from "@/components/ui";
 
 const standorte = [
   {
@@ -23,16 +26,20 @@ const bereiche = [
     icon: CalendarClock,
     titel: "Tische & Reservierungen",
     text: "Beide Standorte auf einen Blick – freie Tische sehen und Doppelbuchungen vermeiden.",
+    href: "/reservierungen",
+    status: "Verfügbar",
   },
   {
     icon: ChefHat,
     titel: "Bestellungen",
     text: "Restaurantbestellungen erfassen und klar an die Küche weitergeben.",
+    status: "Geplant",
   },
   {
     icon: Users,
     titel: "Gäste & Bella-Card",
     text: "Gastprofile per Telefonnummer wiederfinden, Besuche zählen, Rabatt automatisch anwenden.",
+    status: "Geplant",
   },
 ];
 
@@ -55,10 +62,7 @@ export default function Home() {
 
       <section className="mt-12 grid gap-4 sm:grid-cols-2">
         {standorte.map((standort) => (
-          <article
-            key={standort.name}
-            className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
-          >
+          <Card key={standort.name} className="p-6">
             <div className="flex items-center gap-2 text-muted">
               <MapPin className="h-4 w-4" aria-hidden />
               <span className="text-xs font-medium uppercase tracking-wider">
@@ -72,7 +76,7 @@ export default function Home() {
             <p className="mt-4 tabular-nums text-sm font-medium text-foreground">
               {standort.hinweis}
             </p>
-          </article>
+          </Card>
         ))}
       </section>
 
@@ -81,34 +85,36 @@ export default function Home() {
           Was die App abdeckt
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          {bereiche.map(({ icon: Icon, titel, text }) => (
-            <article
-              key={titel}
-              className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
-            >
-              <Icon className="h-5 w-5 text-accent" aria-hidden />
-              <h3 className="mt-4 font-display text-lg font-semibold">
-                {titel}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
-            </article>
-          ))}
+          {bereiche.map(({ icon: Icon, titel, text, href, status }) => {
+            const karte = (
+              <Card className="flex h-full flex-col p-6 transition-colors hover:border-accent/40">
+                <div className="flex items-start justify-between gap-3">
+                  <Icon className="h-5 w-5 text-accent" aria-hidden />
+                  <Badge farbe={href ? "accent" : "grau"}>{status}</Badge>
+                </div>
+                <h3 className="mt-4 font-display text-lg font-semibold">
+                  {titel}
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
+                  {text}
+                </p>
+                {href ? (
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+                    Öffnen
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </span>
+                ) : null}
+              </Card>
+            );
+            return href ? (
+              <Link key={titel} href={href} className="block">
+                {karte}
+              </Link>
+            ) : (
+              <div key={titel}>{karte}</div>
+            );
+          })}
         </div>
-      </section>
-
-      <section className="mt-12 rounded-2xl border border-border bg-surface p-8 shadow-sm">
-        <h2 className="font-display text-2xl font-semibold">
-          Erste Funktion: Reservierungsübersicht
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Als Nächstes entsteht die standortübergreifende Übersicht über Tische
-          und Reservierungen (F-001). Danach folgen Bestellungen, Gastprofile und
-          die Bella-Card.
-        </p>
-        <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-medium text-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-          In Planung
-        </p>
       </section>
 
       <footer className="mt-16 border-t border-border pt-6 text-xs text-muted">
